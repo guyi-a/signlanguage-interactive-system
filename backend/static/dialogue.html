@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI对话 - 智能手语学习系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">手语学习系统</div>
+        <ul class="nav-menu">
+            <li><a href="/">首页</a></li>
+            <li><a href="/static/learning.html">学习中心</a></li>
+            <li><a href="/static/translation.html">实时翻译</a></li>
+            <li><a href="/static/dialogue.html" class="active">AI对话</a></li>
+        </ul>
+    </nav>
+    
+    <main class="container dialogue-container">
+        <div class="dialogue-header">
+            <h2>AI对话练习</h2>
+            <div class="scene-selector">
+                <label for="sceneSelect">选择场景：</label>
+                <select id="sceneSelect">
+                    <option value="medical">就医场景</option>
+                    <option value="shopping">购物场景</option>
+                    <option value="education">教育场景</option>
+                    <option value="daily">日常问候</option>
+                </select>
+                <button id="startDialogueBtn" class="btn">开始对话</button>
+            </div>
+        </div>
+        
+        <div class="dialogue-layout">
+            <!-- 左侧：AI对话 -->
+            <div class="dialogue-section ai-section">
+                <h3>AI角色</h3>
+                <div class="ai-message-area">
+                    <canvas id="aiSignCanvas" class="ai-sign-canvas"></canvas>
+                    <div id="aiTextMessage" class="message-text">等待开始对话...</div>
+                </div>
+            </div>
+            
+            <!-- 右侧：用户输入 -->
+            <div class="dialogue-section user-section">
+                <h3>您的回应</h3>
+                <div class="camera-container">
+                    <video id="userDialogueVideo" class="user-video" autoplay playsinline></video>
+                    <canvas id="userDialogueCanvas" class="user-canvas"></canvas>
+                </div>
+                <div id="userSignResult" class="sign-result">等待识别...</div>
+                <div class="dialogue-controls">
+                    <button id="submitResponseBtn" class="btn">提交回应</button>
+                    <button id="retryBtn" class="btn">重新录制</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 对话历史 -->
+        <div class="dialogue-history">
+            <h3>对话历史</h3>
+            <div id="dialogueHistoryList" class="history-list"></div>
+            <div class="accuracy-display">
+                <span>当前正确率：</span>
+                <span id="accuracyValue">--</span>%
+            </div>
+        </div>
+    </main>
+    
+    <script src="/static/js/camera.js"></script>
+    <script src="/static/js/mediapipe.js"></script>
+    <script src="/static/js/canvas.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+

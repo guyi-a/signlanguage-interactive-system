@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时翻译 - 智能手语学习系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">手语学习系统</div>
+        <ul class="nav-menu">
+            <li><a href="/">首页</a></li>
+            <li><a href="/static/learning.html">学习中心</a></li>
+            <li><a href="/static/translation.html" class="active">实时翻译</a></li>
+            <li><a href="/static/dialogue.html">AI对话</a></li>
+        </ul>
+    </nav>
+    
+    <main class="container translation-container">
+        <div class="translation-layout">
+            <!-- 手语输入区 -->
+            <div class="translation-section">
+                <h2>手语输入</h2>
+                <div class="camera-container">
+                    <video id="signInputVideo" class="sign-video" autoplay playsinline></video>
+                    <canvas id="signInputCanvas" class="sign-canvas"></canvas>
+                </div>
+                <div class="translation-result">
+                    <h3>识别结果</h3>
+                    <div id="signToTextResult" class="result-box">等待识别...</div>
+                </div>
+            </div>
+            
+            <!-- 文字输入区 -->
+            <div class="translation-section">
+                <h2>文字输入</h2>
+                <div class="text-input-area">
+                    <textarea id="textInput" placeholder="请输入要转换的文字..."></textarea>
+                    <button id="translateToSignBtn" class="btn">转换为手语</button>
+                </div>
+                <div class="sign-animation-area">
+                    <h3>手语动画</h3>
+                    <canvas id="signAnimationCanvas" class="animation-canvas"></canvas>
+                    <div class="animation-controls">
+                        <button id="playAnimationBtn" class="btn">播放</button>
+                        <button id="pauseAnimationBtn" class="btn">暂停</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="/static/js/camera.js"></script>
+    <script src="/static/js/mediapipe.js"></script>
+    <script src="/static/js/canvas.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+

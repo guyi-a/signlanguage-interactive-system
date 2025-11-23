@@ -1,0 +1,7 @@
+{
+  "vector_db": {
+    "persist_directory": "./vector_db",
+    "collection_name": "sign_language_mappings"
+  }
+}
+

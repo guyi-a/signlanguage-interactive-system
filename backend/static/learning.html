@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习中心 - 智能手语学习系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">手语学习系统</div>
+        <ul class="nav-menu">
+            <li><a href="/">首页</a></li>
+            <li><a href="/static/learning.html" class="active">学习中心</a></li>
+            <li><a href="/static/translation.html">实时翻译</a></li>
+            <li><a href="/static/dialogue.html">AI对话</a></li>
+        </ul>
+    </nav>
+    
+    <main class="container learning-container">
+        <div class="learning-layout">
+            <!-- 左侧：学习目录 -->
+            <aside class="learning-sidebar">
+                <h2>学习目录</h2>
+                <ul class="learning-menu">
+                    <li class="menu-item">
+                        <span>基础词汇</span>
+                        <ul class="sub-menu">
+                            <li>字母 (A-Z)</li>
+                            <li>数字 (0-9)</li>
+                            <li>日常用语</li>
+                        </ul>
+                    </li>
+                    <li class="menu-item">
+                        <span>句子练习</span>
+                    </li>
+                    <li class="menu-item">
+                        <span>场景对话</span>
+                    </li>
+                </ul>
+            </aside>
+            
+            <!-- 中间：视频播放区 + 摄像头 -->
+            <div class="learning-main">
+                <div class="video-container">
+                    <video id="standardVideo" class="standard-video" controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放
+                    </video>
+                    <div class="camera-container">
+                        <video id="userVideo" class="user-video" autoplay playsinline></video>
+                        <canvas id="gestureCanvas" class="gesture-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：学习面板 -->
+            <aside class="learning-panel">
+                <h2>学习面板</h2>
+                <div class="current-gesture">
+                    <h3 id="currentGestureName">当前词汇：</h3>
+                    <p id="gestureDescription">请选择要学习的手语</p>
+                </div>
+                <div class="correction-suggestions">
+                    <h3>矫正建议</h3>
+                    <ul id="suggestionsList"></ul>
+                </div>
+                <div class="control-buttons">
+                    <button id="playBtn" class="btn">播放</button>
+                    <button id="pauseBtn" class="btn">暂停</button>
+                    <button id="replayBtn" class="btn">重播</button>
+                    <button id="recordBtn" class="btn">录制</button>
+                </div>
+            </aside>
+        </div>
+    </main>
+    
+    <script src="/static/js/camera.js"></script>
+    <script src="/static/js/mediapipe.js"></script>
+    <script src="/static/js/canvas.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+

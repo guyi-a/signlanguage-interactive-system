@@ -1,0 +1,6 @@
+{
+  "scenarios": {
+    "available": ["medical", "shopping", "education", "daily", "transport", "restaurant", "hotel", "bank"]
+  }
+}
+
