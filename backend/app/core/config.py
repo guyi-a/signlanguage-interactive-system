@@ -1,5 +1,5 @@
 """
-应用配置文件（最小启动版本）
+应用配置文件
 从config目录下的JSON文件加载配置
 """
 import json
@@ -8,16 +8,11 @@ from typing import Dict, Optional
 
 
 class Settings:
-    """应用配置类 - 最小启动配置"""
+    """应用配置类"""
     
     # 应用配置
     DEBUG: bool = True
     API_PREFIX: str = "/api"
-    
-    # 千问大模型API配置（可选）
-    QIANWEN_API_KEY: str = ""
-    QIANWEN_API_URL: str = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
-    QIANWEN_MODEL: str = "qwen-turbo"
 
 
 def load_config_dir(config_dir: str = "config") -> Dict:

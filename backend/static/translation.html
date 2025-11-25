@@ -22,6 +22,10 @@
             <!-- 手语输入区 -->
             <div class="translation-section">
                 <h2>手语输入</h2>
+                <div class="camera-controls">
+                    <button id="startCameraBtn" class="btn btn-success">开启摄像头</button>
+                    <button id="stopCameraBtn" class="btn btn-danger" disabled>关闭摄像头</button>
+                </div>
                 <div class="camera-container">
                     <video id="signInputVideo" class="sign-video" autoplay playsinline></video>
                     <canvas id="signInputCanvas" class="sign-canvas"></canvas>
@@ -54,6 +58,8 @@
     <script src="/static/js/camera.js"></script>
     <script src="/static/js/mediapipe.js"></script>
     <script src="/static/js/canvas.js"></script>
+    <script src="/static/js/api_client.js"></script>
+    <script src="/static/js/feedback.js"></script>
     <script src="/static/js/main.js"></script>
 </body>
 </html>

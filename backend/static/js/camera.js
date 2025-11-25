@@ -31,11 +31,28 @@ class CameraManager {
      */
     stop() {
         if (this.stream) {
-            this.stream.getTracks().forEach(track => track.stop());
+            this.stream.getTracks().forEach(track => {
+                track.stop();
+                track.enabled = false;
+            });
             this.stream = null;
-            this.video.srcObject = null;
-            console.log('摄像头已停止');
         }
+        
+        if (this.video) {
+            this.video.srcObject = null;
+            this.video.pause();
+            this.video.load(); // 重置视频元素
+        }
+        
+        console.log('摄像头已停止');
+    }
+    
+    /**
+     * 检查摄像头是否正在运行
+     */
+    isActive() {
+        return this.stream !== null && 
+               this.stream.getTracks().some(track => track.readyState === 'live');
     }
     
     /**

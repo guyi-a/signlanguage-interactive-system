@@ -1,8 +1,0 @@
-{
-  "gesture": {
-    "landmark_count": 21,
-    "send_interval_ms": 100,
-    "deviation_threshold": 0.05
-  }
-}
-

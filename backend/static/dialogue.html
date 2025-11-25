@@ -45,6 +45,10 @@
             <!-- 右侧：用户输入 -->
             <div class="dialogue-section user-section">
                 <h3>您的回应</h3>
+                <div class="camera-controls">
+                    <button id="startCameraBtn" class="btn btn-success">开启摄像头</button>
+                    <button id="stopCameraBtn" class="btn btn-danger" disabled>关闭摄像头</button>
+                </div>
                 <div class="camera-container">
                     <video id="userDialogueVideo" class="user-video" autoplay playsinline></video>
                     <canvas id="userDialogueCanvas" class="user-canvas"></canvas>
@@ -71,6 +75,8 @@
     <script src="/static/js/camera.js"></script>
     <script src="/static/js/mediapipe.js"></script>
     <script src="/static/js/canvas.js"></script>
+    <script src="/static/js/api_client.js"></script>
+    <script src="/static/js/feedback.js"></script>
     <script src="/static/js/main.js"></script>
 </body>
 </html>

@@ -24,14 +24,33 @@ class GestureCanvas {
     }
     
     /**
-     * 绘制用户手势（红色）
-     * @param {Array} landmarks 21个关键点
+     * 绘制用户手势（支持多手）
+     * @param {Array|Array<Array>} landmarks 21个关键点，或关键点数组（多手）
      */
     drawUserGesture(landmarks) {
-        this.userLandmarks = landmarks;
-        this.ctx.strokeStyle = 'red';
-        this.ctx.lineWidth = 2;
-        this.drawLandmarks(landmarks);
+        // 先清空画布，避免重影
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // 支持多手绘制
+        if (Array.isArray(landmarks) && landmarks.length > 0) {
+            // 检查是否是嵌套数组（多手）
+            if (Array.isArray(landmarks[0]) && landmarks[0].length === 21) {
+                // 多手：为每只手使用不同颜色
+                const colors = ['red', 'blue'];
+                landmarks.forEach((handLandmarks, idx) => {
+                    this.userLandmarks = handLandmarks;
+                    this.ctx.strokeStyle = colors[idx % colors.length];
+                    this.ctx.lineWidth = 2;
+                    this.drawLandmarks(handLandmarks);
+                });
+            } else if (landmarks.length === 21) {
+                // 单手
+                this.userLandmarks = landmarks;
+                this.ctx.strokeStyle = 'red';
+                this.ctx.lineWidth = 2;
+                this.drawLandmarks(landmarks);
+            }
+        }
     }
     
     /**
@@ -39,6 +58,8 @@ class GestureCanvas {
      * @param {Array} landmarks 21个关键点
      */
     drawStandardGesture(landmarks) {
+        // 注意：标准手势通常与用户手势一起绘制，不清空画布
+        // 如果需要单独绘制标准手势，应该先清空
         this.standardLandmarks = landmarks;
         this.ctx.strokeStyle = 'green';
         this.ctx.lineWidth = 2;
@@ -78,6 +99,10 @@ class GestureCanvas {
     drawLandmarks(landmarks) {
         if (!landmarks || landmarks.length !== 21) return;
         
+        // 在绘制前保存线条颜色，用于决定关键点颜色
+        const lineColor = this.ctx.strokeStyle;
+        const pointColor = lineColor === 'red' ? 'yellow' : (lineColor === 'green' ? 'cyan' : 'white');
+        
         // 手部关键点连接关系
         const connections = [
             // 拇指
@@ -94,7 +119,7 @@ class GestureCanvas {
             [5, 9], [9, 13], [13, 17]
         ];
         
-        // 绘制连接线
+        // 绘制连接线（先绘制线条）
         this.ctx.beginPath();
         connections.forEach(([start, end]) => {
             if (landmarks[start] && landmarks[end]) {
@@ -109,12 +134,12 @@ class GestureCanvas {
         });
         this.ctx.stroke();
         
-        // 绘制关键点
+        // 绘制关键点（后绘制点，使用不同颜色以便区分）
         landmarks.forEach((point, index) => {
             const x = point.x * this.canvas.width;
             const y = point.y * this.canvas.height;
             
-            this.ctx.fillStyle = this.ctx.strokeStyle;
+            this.ctx.fillStyle = pointColor;
             this.ctx.beginPath();
             this.ctx.arc(x, y, 3, 0, 2 * Math.PI);
             this.ctx.fill();
