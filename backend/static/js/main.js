@@ -38,8 +38,7 @@ function initLearningPage() {
     const video = document.getElementById('userVideo');
     const canvas = document.getElementById('gestureCanvas');
     const cameraManager = new CameraManager(video);
-    const mediaPipeHands = new MediaPipeHands(video, canvas);
-    const gestureCanvas = new GestureCanvas(canvas);
+    const mediaPipeHands = new MediaPipeHands(video, canvas);  // 与其他页面一致，使用自动绘制
     
     let currentGesture = null;
     let isRecording = false;
@@ -72,9 +71,6 @@ function initLearningPage() {
         // 再停止摄像头
         cameraManager.stop();
         
-        // 清空手势画布
-        gestureCanvas.clear();
-        
         isCameraActive = false;
         startBtn.disabled = false;
         stopBtn.disabled = true;
@@ -82,19 +78,17 @@ function initLearningPage() {
     
     // 设置MediaPipe结果回调
     mediaPipeHands.setOnResults((results) => {
+        // MediaPipe会自动绘制手势
+        // 如果选择了标准手势，进行对比（向量对比，不绘制标准图像）
         if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            // 传递所有手的关键点（支持多手显示）
-            gestureCanvas.drawUserGesture(results.multiHandLandmarks);
-            
-            // 如果选择了标准手势，进行对比（添加节流控制，避免频繁调用）
-            // 使用第一只手进行对比
             if (currentGesture && !isRecording) {
                 const now = Date.now();
                 if (now - lastCompareTime >= COMPARE_THROTTLE) {
                     lastCompareTime = now;
-                    const imageData = mediaPipeHands.captureImage();
-                    if (imageData) {
-                        compareWithStandard(imageData);
+                    const landmarks = results.multiHandLandmarks[0];
+                    const vector = mediaPipeHands.extractVector(landmarks);
+                    if (vector) {
+                        compareWithStandard(vector);
                     }
                 }
             }
@@ -124,11 +118,11 @@ function initLearningPage() {
         }
     }
     
-    async function compareWithStandard(imageData) {
+    async function compareWithStandard(landmarksVector) {
         if (!currentGesture) return;
         
         try {
-            const result = await apiClient.compareGesture(imageData, currentGesture);
+            const result = await apiClient.compareGesture(landmarksVector, currentGesture);
             feedbackService.showLearningFeedback(result, document.getElementById('suggestionsList'));
         } catch (error) {
             console.error('对比失败:', error);
@@ -153,8 +147,8 @@ function initTranslationPage() {
     
     let isTranslating = false;
     let isCameraActive = false;
-    const BUFFER_SIZE = 10;  // 缓冲10帧后识别一次
-    let vectorsBuffer = [];  // 关键点向量序列缓冲区
+    let lastRecognizeTime = 0;  // 上次识别时间（用于节流）
+    const RECOGNIZE_THROTTLE = 300;  // 识别API调用间隔（300ms，避免过于频繁）
     
     const startBtn = document.getElementById('startCameraBtn');
     const stopBtn = document.getElementById('stopCameraBtn');
@@ -202,9 +196,6 @@ function initTranslationPage() {
         // 再停止摄像头
         cameraManager.stop();
         
-        // 清空向量缓冲区
-        vectorsBuffer = [];
-        
         isCameraActive = false;
         startBtn.disabled = false;
         stopBtn.disabled = true;
@@ -213,42 +204,39 @@ function initTranslationPage() {
     // 设置MediaPipe结果回调
     mediaPipeHands.setOnResults((results) => {
         if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            // 直接从MediaPipe结果中提取63维向量（不需要捕获图像）
-            const landmarks = results.multiHandLandmarks[0];
-            const vector = mediaPipeHands.extractVector(landmarks);
-            
-            if (vector) {
-                vectorsBuffer.push(vector);
-                
-                // 缓冲足够帧数后，进行识别
-                if (vectorsBuffer.length >= BUFFER_SIZE && !isTranslating) {
-                    translateSequence();
+            // 实时识别（单帧识别，不需要缓冲）
+            if (!isTranslating) {
+                const now = Date.now();
+                if (now - lastRecognizeTime >= RECOGNIZE_THROTTLE) {
+                    lastRecognizeTime = now;
+                    const landmarks = results.multiHandLandmarks[0];
+                    const vector = mediaPipeHands.extractVector(landmarks);
+                    if (vector) {
+                        recognizeGesture(vector);
+                    }
                 }
             }
         }
     });
     
-    async function translateSequence() {
+    async function recognizeGesture(vector) {
         if (isTranslating) return;
         
         isTranslating = true;
         feedbackService.showLoading(document.getElementById('signToTextResult'));
         
         try {
-            // 发送关键点向量序列（数据量小，传输快）
-            const result = await apiClient.translateSequence(vectorsBuffer);
+            // 实时识别（单帧）
+            const result = await apiClient.recognizeGesture(vector);
             
-            if (result.translated_text) {
-                feedbackService.showText(result.translated_text, document.getElementById('signToTextResult'));
+            if (result.recognized_text) {
+                feedbackService.showText(result.recognized_text, document.getElementById('signToTextResult'));
                 // 可选：语音播报
-                // await feedbackService.speak(result.translated_text);
+                // await feedbackService.speak(result.recognized_text);
             }
-            
-            // 清空缓冲区
-            vectorsBuffer = [];
         } catch (error) {
-            console.error('翻译失败:', error);
-            feedbackService.showError('翻译失败，请重试', document.getElementById('signToTextResult'));
+            console.error('识别失败:', error);
+            feedbackService.showError('识别失败，请重试', document.getElementById('signToTextResult'));
         } finally {
             isTranslating = false;
         }

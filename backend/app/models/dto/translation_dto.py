@@ -5,13 +5,12 @@ from pydantic import BaseModel
 from typing import List
 
 
-class ImageRequest(BaseModel):
-    """图像请求模型"""
-    image_data: str  # base64编码的图像数据（不含前缀）
-    format: str = "jpeg"  # 图像格式：jpeg, png
+class VectorRequest(BaseModel):
+    """向量请求模型（单帧识别）"""
+    landmarks_vector: List[float]  # 63维关键点向量
 
 
 class SequenceRequest(BaseModel):
-    """手势序列请求模型"""
+    """手势序列请求模型（序列翻译）"""
     vectors_sequence: List[List[float]]  # 连续多帧的63维关键点向量序列
 

@@ -130,10 +130,8 @@ class MediaPipeHands {
         this._lastDetectTime = now;
         
         try {
-            // 再次检查是否还在运行（可能在等待API响应时被停止了）
             if (!this.isRunning) return;
             
-            // 将video帧转换为base64
             const canvas = document.createElement('canvas');
             canvas.width = this.video.videoWidth;
             canvas.height = this.video.videoHeight;
@@ -141,9 +139,8 @@ class MediaPipeHands {
             ctx.drawImage(this.video, 0, 0);
             
             const imageData = canvas.toDataURL('image/jpeg', 0.8);
-            const base64Data = imageData.split(',')[1];  // 移除data:image/jpeg;base64,前缀
+            const base64Data = imageData.split(',')[1];
             
-            // 调用后端API
             const response = await fetch('/api/detection/detect', {
                 method: 'POST',
                 headers: {
@@ -161,19 +158,14 @@ class MediaPipeHands {
             
             const results = await response.json();
             
-            // 再次检查是否还在运行（可能在API请求期间被停止了）
             if (!this.isRunning) return;
             
-            // 转换为前端格式
             const formattedResults = {
                 multiHandLandmarks: results.multiHandLandmarks || [],
                 multiHandedness: results.multiHandedness || []
             };
             
-            // 保存结果用于预测性绘制
             this._lastResults = formattedResults;
-            
-            // 调用结果处理
             this.onResults(formattedResults);
             
         } catch (error) {

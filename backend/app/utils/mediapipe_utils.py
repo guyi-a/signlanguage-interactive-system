@@ -114,6 +114,27 @@ def extract_landmarks_vector(landmarks: List[Dict[str, float]]) -> Optional[List
     return vector
 
 
+def vector_to_landmarks(vector: List[float]) -> Optional[List[Dict[str, float]]]:
+    """
+    将63维向量转换回关键点列表格式（用于绘制）
+    :param vector: 63维向量 [x0, y0, z0, x1, y1, z1, ..., x20, y20, z20]
+    :return: 21个关键点列表，每个点包含 x, y, z
+    """
+    if not vector or len(vector) != 63:
+        return None
+    
+    landmarks = []
+    for i in range(21):
+        idx = i * 3
+        landmarks.append({
+            "x": vector[idx],
+            "y": vector[idx + 1],
+            "z": vector[idx + 2]
+        })
+    
+    return landmarks
+
+
 def detect_and_extract_vector(image_data: str) -> Optional[List[float]]:
     """
     从base64图像中检测手部并提取63维向量

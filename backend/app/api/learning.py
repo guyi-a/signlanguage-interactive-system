@@ -2,7 +2,6 @@
 学习模式API - 标准手势模板和手势对比
 """
 from fastapi import APIRouter, HTTPException
-from app.utils.mediapipe_utils import detect_and_extract_vector
 from app.models.dto import CompareRequest
 from app.models.vo import TemplateResponse, CompareResponse
 
@@ -28,18 +27,18 @@ async def get_standard_gesture(gesture_name: str):
 async def compare_gesture(request: CompareRequest):
     """
     对比用户手势与标准手势
-    接收图像，内部完成MediaPipe检测和对比
+    接收63维关键点向量，直接进行对比（不再需要处理图像）
     """
     try:
-        # 检测手部并提取63维向量
-        user_vector = detect_and_extract_vector(request.image_data)
+        user_vector = request.landmarks_vector
         
-        if user_vector is None:
+        # 验证向量格式（应该是63维）
+        if not user_vector or len(user_vector) != 63:
             return CompareResponse(
                 status="error",
-                message="未检测到手部，请确保手部在摄像头视野内",
+                message=f"向量格式错误，应为63维，实际{len(user_vector) if user_vector else 0}维",
                 similarity=0.0,
-                suggestions=["请将手部放在摄像头前"],
+                suggestions=["请确保手部关键点数据完整"],
                 differences=[]
             )
         

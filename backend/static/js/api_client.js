@@ -22,11 +22,11 @@ class APIClient {
     }
     
     /**
-     * 手势识别接口（接收图像）
-     * @param {string} imageData base64编码的图像数据（不含前缀）
+     * 手势识别接口（接收关键点向量）
+     * @param {Array<number>} landmarksVector 63维关键点向量
      * @returns {Promise<Object>} 识别结果
      */
-    async recognizeGesture(imageData) {
+    async recognizeGesture(landmarksVector) {
         try {
             const response = await fetch(`${this.baseURL}/api/translation/recognize`, {
                 method: 'POST',
@@ -34,8 +34,7 @@ class APIClient {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    image_data: imageData,
-                    format: 'jpeg'
+                    landmarks_vector: landmarksVector
                 })
             });
             
@@ -134,12 +133,12 @@ class APIClient {
     }
     
     /**
-     * 学习模式：对比用户手势与标准手势（接收图像）
-     * @param {string} imageData base64编码的图像数据（不含前缀）
+     * 学习模式：对比用户手势与标准手势（接收关键点向量）
+     * @param {Array<number>} landmarksVector 63维关键点向量
      * @param {string} gestureName 标准手势名称
      * @returns {Promise<Object>} 对比结果
      */
-    async compareGesture(imageData, gestureName) {
+    async compareGesture(landmarksVector, gestureName) {
         try {
             const response = await fetch(`${this.baseURL}/api/learning/compare`, {
                 method: 'POST',
@@ -147,7 +146,7 @@ class APIClient {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    image_data: imageData,
+                    landmarks_vector: landmarksVector,
                     gesture_name: gestureName
                 })
             });
