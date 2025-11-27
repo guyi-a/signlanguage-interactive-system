@@ -44,9 +44,19 @@
                 <!-- 输入区域（固定在底部） -->
                 <div class="dialogue-input-area">
                     <div class="input-options">
-                        <label class="stream-toggle">
+                        <label class="option-toggle active" data-option="stream">
                             <input type="checkbox" id="streamMode" checked>
-                            <span>流式回复</span>
+                            <span class="option-text">
+                                <span class="option-label">流式回复</span>
+                                <span class="option-hint">点击关闭</span>
+                            </span>
+                        </label>
+                        <label class="option-toggle" data-option="agent">
+                            <input type="checkbox" id="agentMode">
+                            <span class="option-text">
+                                <span class="option-label">Agent</span>
+                                <span class="option-hint">点击启用</span>
+                            </span>
                         </label>
                     </div>
                     <div class="input-container">

@@ -2,6 +2,8 @@
 langchain==1.0.4
 langchain-community==0.4.1
 langchain-openai>=0.1.0  # 支持 DashScope API
+langchain-text-splitters>=0.0.1  # 文本分割器
+dashscope>=1.17.0  # 阿里云 DashScope SDK
 
 # PostgreSQL 和 pgvector（新增）
 psycopg2-binary>=2.9.9

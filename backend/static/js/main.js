@@ -451,6 +451,66 @@ function initDialoguePage() {
     const dialogueMessages = document.getElementById('dialogueMessages');
     const historyList = document.getElementById('historyList');
     
+    // 初始化选项切换状态
+    function initOptionToggles() {
+        const streamMode = document.getElementById('streamMode');
+        const agentMode = document.getElementById('agentMode');
+        const streamToggle = document.querySelector('[data-option="stream"]');
+        const agentToggle = document.querySelector('[data-option="agent"]');
+        
+        // 更新提示语的函数
+        function updateHint(toggle, checked) {
+            const hint = toggle?.querySelector('.option-hint');
+            if (hint) {
+                if (toggle.dataset.option === 'stream') {
+                    hint.textContent = checked ? '点击关闭' : '点击启用';
+                } else if (toggle.dataset.option === 'agent') {
+                    hint.textContent = checked ? '点击关闭' : '点击启用';
+                }
+            }
+        }
+        
+        // 更新初始状态
+        if (streamMode?.checked) {
+            streamToggle?.classList.add('active');
+            updateHint(streamToggle, true);
+        } else {
+            updateHint(streamToggle, false);
+        }
+        
+        if (agentMode?.checked) {
+            agentToggle?.classList.add('active');
+            updateHint(agentToggle, true);
+        } else {
+            updateHint(agentToggle, false);
+        }
+        
+        // 监听流式回复切换
+        streamMode?.addEventListener('change', function() {
+            if (this.checked) {
+                streamToggle?.classList.add('active');
+                updateHint(streamToggle, true);
+            } else {
+                streamToggle?.classList.remove('active');
+                updateHint(streamToggle, false);
+            }
+        });
+        
+        // 监听 Agent 切换
+        agentMode?.addEventListener('change', function() {
+            if (this.checked) {
+                agentToggle?.classList.add('active');
+                updateHint(agentToggle, true);
+            } else {
+                agentToggle?.classList.remove('active');
+                updateHint(agentToggle, false);
+            }
+        });
+    }
+    
+    // 初始化选项切换
+    initOptionToggles();
+    
     // 新对话按钮
     newChatBtn?.addEventListener('click', () => {
         startNewChat();

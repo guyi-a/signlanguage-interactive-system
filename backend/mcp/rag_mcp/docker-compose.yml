@@ -1,0 +1,56 @@
+services:
+  postgres-rag:
+    image: pgvector/pgvector:pg15
+    container_name: signlanguage-postgres-rag
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: signlanguage_rag
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_password
+    volumes:
+      - postgres-rag-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - rag-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_user -d signlanguage_rag"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rag-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: signlanguage-rag-mcp
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./knowledge:/app/knowledge:ro
+    env_file:
+      - ./.env_rag
+    environment:
+      - POSTGRES_HOST=postgres-rag
+      - POSTGRES_PORT=5432
+    depends_on:
+      postgres-rag:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - rag-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  postgres-rag-data:
+    driver: local
+

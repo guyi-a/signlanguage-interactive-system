@@ -10,7 +10,7 @@ from typing import List, Dict, Optional, Tuple
 import psycopg2
 from psycopg2.extras import execute_values, Json
 from psycopg2.pool import ThreadedConnectionPool
-from langchain_openai import OpenAIEmbeddings
+from langchain_community.embeddings import DashScopeEmbeddings
 import numpy as np
 
 logger = logging.getLogger(__name__)
@@ -69,22 +69,112 @@ class VectorStore:
         
         logger.info(f"向量存储已初始化: {self.postgres_host}:{self.postgres_port}/{self.postgres_db}")
     
-    def _init_embeddings(self) -> OpenAIEmbeddings:
+    def _init_embeddings(self) -> DashScopeEmbeddings:
         """
         初始化嵌入模型（使用阿里云 DashScope）
         
         Returns:
-            OpenAIEmbeddings 实例
+            DashScopeEmbeddings 实例
         """
         api_key = os.getenv("DASHSCOPE_API_KEY", "")
-        base_url = os.getenv("EMBEDDING_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
         model = self.embedding_model
         
-        return OpenAIEmbeddings(
+        # 使用 DashScope 原生 SDK，确保与阿里云 API 兼容
+        return DashScopeEmbeddings(
             model=model,
-            openai_api_key=api_key,
-            openai_api_base=base_url
+            dashscope_api_key=api_key
         )
+    
+    def safe_embed_query(self, text) -> List[float]:
+        """
+        安全生成查询向量，处理所有非法输入
+        
+        Args:
+            text: 查询文本（可能是各种类型）
+            
+        Returns:
+            向量列表
+            
+        Raises:
+            ValueError: 当输入不合法时
+            RuntimeError: 当 API 调用失败时
+        """
+        # 1. 类型校验 & 转换
+        if text is None:
+            raise ValueError("查询文本不能为 None")
+        
+        if not isinstance(text, str):
+            # 尝试转换为字符串（仅数字/布尔等基础类型）
+            try:
+                text = str(text)
+                logger.warning(f"查询文本类型转换：{type(text).__name__} -> str")
+            except Exception as e:
+                raise ValueError(f"查询文本必须是字符串！当前类型：{type(text)}，值：{text}") from e
+        
+        # 2. 空值/空白校验
+        text = text.strip()
+        if not text:
+            raise ValueError("查询文本不能为空或仅包含空白字符")
+        
+        # 3. 调用 Embeddings（捕获 API 错误）
+        # 注意：使用 embed_documents 而不是 embed_query，因为阿里云 DashScope API 可能对 embed_query 有格式要求
+        try:
+            logger.debug(f"开始向量化查询文本，类型: {type(text)}, 长度: {len(text)}, 内容前50字符: {text[:50]}")
+            # 使用 embed_documents 并取第一个结果，确保格式一致
+            embeddings_list = self.embeddings.embed_documents([text])
+            if not embeddings_list or len(embeddings_list) == 0:
+                raise ValueError("向量化结果为空")
+            result = embeddings_list[0]
+            logger.debug(f"向量化成功，向量维度: {len(result)}")
+            return result
+        except Exception as e:
+            logger.error(f"OpenAI Embeddings 调用失败：{str(e)}, text类型: {type(text)}, text值: {text[:50] if text else 'None'}...")
+            raise RuntimeError(f"OpenAI Embeddings 调用失败：{str(e)}") from e
+    
+    def safe_embed_documents(self, texts: List) -> List[List[float]]:
+        """
+        安全批量生成文档向量，处理所有非法输入
+        
+        Args:
+            texts: 文本列表（可能包含非法值）
+            
+        Returns:
+            向量列表列表
+        """
+        if not texts:
+            raise ValueError("文本列表不能为空")
+        
+        # 过滤和转换非法值
+        valid_texts = []
+        for i, text in enumerate(texts):
+            if text is None:
+                logger.warning(f"跳过第 {i} 个 None 值")
+                continue
+            
+            if not isinstance(text, str):
+                try:
+                    text = str(text)
+                    logger.warning(f"第 {i} 个文本类型转换：{type(texts[i]).__name__} -> str")
+                except Exception as e:
+                    logger.warning(f"跳过第 {i} 个无法转换的文本：{type(texts[i])}")
+                    continue
+            
+            text = text.strip()
+            if not text:
+                logger.warning(f"跳过第 {i} 个空文本")
+                continue
+            
+            valid_texts.append(text)
+        
+        if not valid_texts:
+            raise ValueError("没有有效的文本内容进行向量化")
+        
+        # 调用 Embeddings
+        try:
+            return self.embeddings.embed_documents(valid_texts)
+        except Exception as e:
+            logger.error(f"批量向量化失败：{str(e)}, texts_count: {len(valid_texts)}")
+            raise RuntimeError(f"批量向量化失败：{str(e)}") from e
     
     def get_connection(self):
         """从连接池获取数据库连接"""
@@ -230,16 +320,48 @@ class VectorStore:
         if not chunks:
             return
         
-        # 批量向量化
-        texts = [chunk["content"] for chunk in chunks]
-        logger.info(f"开始向量化 {len(texts)} 个文档块...")
+        # 批量向量化（使用安全方法）
+        texts = []
+        valid_chunks = []
+        for chunk in chunks:
+            content = chunk.get("content")
+            if content is None:
+                logger.warning(f"跳过 content 为 None 的块")
+                continue
+            
+            # 类型转换和校验
+            if not isinstance(content, str):
+                try:
+                    content = str(content)
+                    logger.warning(f"块内容类型转换：{type(chunk.get('content')).__name__} -> str")
+                except Exception:
+                    logger.warning(f"跳过无法转换的块内容：{type(content)}")
+                    continue
+            
+            content = content.strip()
+            if not content:
+                logger.warning(f"跳过空内容块")
+                continue
+            
+            texts.append(content)
+            valid_chunks.append(chunk)
+        
+        if not texts:
+            logger.warning("没有有效的文本内容进行向量化")
+            return
+        
+        logger.info(f"开始向量化 {len(texts)} 个文档块（已过滤 {len(chunks) - len(texts)} 个无效块）...")
         
         try:
-            embeddings_list = self.embeddings.embed_documents(texts)
+            # 使用安全的批量向量化方法
+            embeddings_list = self.safe_embed_documents(texts)
             logger.info(f"向量化完成，共 {len(embeddings_list)} 个向量")
-        except Exception as e:
+        except (ValueError, RuntimeError) as e:
             logger.error(f"向量化失败: {e}")
             raise
+        except Exception as e:
+            logger.error(f"向量化未知错误: {e}")
+            raise RuntimeError(f"向量化失败：{str(e)}") from e
         
         # 准备批量插入数据
         conn = self.get_connection()
@@ -248,9 +370,9 @@ class VectorStore:
                 # 先删除该文档的旧块（如果存在）
                 cur.execute("DELETE FROM document_chunks WHERE document_id = %s", (document_id,))
                 
-                # 批量插入新块
+                # 批量插入新块（使用过滤后的有效块）
                 values = []
-                for i, (chunk, embedding) in enumerate(zip(chunks, embeddings_list)):
+                for i, (chunk, embedding) in enumerate(zip(valid_chunks, embeddings_list)):
                     # 将 embedding 转换为 PostgreSQL vector 格式
                     embedding_str = "[" + ",".join(map(str, embedding)) + "]"
                     
@@ -326,6 +448,21 @@ class VectorStore:
                 # 执行相似度查询
                 # 使用 pgvector 的 <=> 操作符计算余弦距离
                 # 1 - (embedding <=> query_embedding) 得到相似度分数
+                # 将 embedding 转换为字符串格式
+                embedding_str = "[" + ",".join(map(str, query_embedding)) + "]"
+                
+                # 构建 SQL 和参数
+                # SQL 占位符顺序（从左到右，按出现顺序）：
+                # 1. SELECT 中的 embedding_str (用于计算相似度: 1 - (c.embedding <=> %s::vector))
+                # 2. WHERE 子句中的 document_types（如果有，在 WHERE 子句中）
+                # 3. ORDER BY 中的 embedding_str (用于排序: ORDER BY c.embedding <=> %s::vector)
+                # 4. LIMIT 中的 top_k
+                # 
+                # 注意：WHERE 子句在 SELECT 之后，但占位符在 WHERE 子句中，所以参数顺序应该是：
+                # 1. SELECT 中的 embedding_str
+                # 2. WHERE 中的 document_types（如果有）
+                # 3. ORDER BY 中的 embedding_str
+                # 4. LIMIT 中的 top_k
                 query_sql = f"""
                     SELECT 
                         c.id,
@@ -345,12 +482,47 @@ class VectorStore:
                     LIMIT %s
                 """
                 
-                # 将 embedding 转换为字符串格式
-                embedding_str = "[" + ",".join(map(str, query_embedding)) + "]"
+                # 构建参数列表：按 SQL 占位符从左到右的出现顺序
+                # SQL 中 %s 的出现顺序：
+                # 1. SELECT 子句：1 - (c.embedding <=> %s::vector) - 第一个 %s，需要 embedding_str
+                # 2. WHERE 子句（如果有）：d.document_type IN (%s) - 第二个 %s，需要 document_types
+                # 3. ORDER BY 子句：ORDER BY c.embedding <=> %s::vector - 第三个 %s，需要 embedding_str
+                # 4. LIMIT 子句：LIMIT %s - 第四个 %s，需要 top_k
+                final_params = []
+                # 第一个参数：SELECT 中的 embedding_str
+                final_params.append(embedding_str)
+                # 第二个参数：WHERE 中的 document_types（如果有）
+                if document_types:
+                    final_params.extend(params)  # params 包含 document_types
+                # 第三个参数：ORDER BY 中的 embedding_str
+                final_params.append(embedding_str)
+                # 第四个参数：LIMIT 中的 top_k
+                final_params.append(top_k)
                 
-                params = [embedding_str, embedding_str, top_k] + (params if document_types else [])
+                # 验证：如果有 document_types，应该有 4 个参数；否则有 3 个参数
+                expected_count = 3 + (len(params) if document_types else 0)
+                if len(final_params) != expected_count:
+                    logger.error(f"参数数量错误！期望: {expected_count}, 实际: {len(final_params)}")
+                    logger.error(f"document_types: {document_types}, params: {params}")
+                    raise ValueError(f"参数数量错误：期望 {expected_count}，实际 {len(final_params)}")
                 
-                cur.execute(query_sql, params)
+                # 验证参数数量
+                placeholder_count = query_sql.count('%s')
+                if len(final_params) != placeholder_count:
+                    error_msg = f"参数数量不匹配！SQL占位符数量: {placeholder_count}, 实际参数数量: {len(final_params)}"
+                    logger.error(error_msg)
+                    logger.error(f"SQL: {query_sql}")
+                    logger.error(f"参数: {[str(p)[:50] if isinstance(p, str) else p for p in final_params]}")
+                    raise ValueError(error_msg)
+                
+                # 打印调试信息
+                logger.info(f"执行查询，参数数量: {len(final_params)}, SQL占位符数量: {placeholder_count}")
+                logger.info(f"参数类型: {[type(p).__name__ for p in final_params]}")
+                logger.info(f"参数值预览: {[str(p)[:30] if isinstance(p, str) and len(str(p)) > 30 else p for p in final_params]}")
+                if document_types:
+                    logger.info(f"document_types: {document_types}, 数量: {len(document_types)}")
+                
+                cur.execute(query_sql, final_params)
                 results = cur.fetchall()
                 
                 # 转换为字典列表
@@ -403,15 +575,21 @@ class VectorStore:
         Returns:
             相似文档块列表，每个包含 content, metadata, similarity_score 等
         """
-        # 向量化查询文本（异步执行）
+        # 向量化查询文本（异步执行，使用安全方法）
         try:
-            # 使用 asyncio.to_thread 将同步的 embed_query 包装为异步
+            # 使用安全的 embed_query 方法，自动处理类型转换和校验
             query_embedding = await asyncio.to_thread(
-                self.embeddings.embed_query, query_text
+                self.safe_embed_query,
+                query_text
             )
-        except Exception as e:
-            logger.error(f"查询向量化失败: {e}")
+            if not query_embedding or len(query_embedding) == 0:
+                raise ValueError("向量化结果为空")
+        except (ValueError, RuntimeError) as e:
+            logger.error(f"查询向量化失败: {e}, query_text类型: {type(query_text)}, query_text值: {str(query_text)[:50] if query_text else 'None'}...")
             raise
+        except Exception as e:
+            logger.error(f"查询向量化未知错误: {e}, query_text类型: {type(query_text)}")
+            raise RuntimeError(f"查询向量化失败：{str(e)}") from e
         
         # 使用 asyncio.to_thread 执行数据库查询
         try:

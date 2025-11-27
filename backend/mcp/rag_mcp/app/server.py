@@ -35,15 +35,25 @@ async def lifespan(app: FastAPI):
     
     # 检查并初始化知识库
     try:
-        stats = vector_store.get_document_stats()
-        if stats["document_count"] == 0:
-            logger.info("知识库为空，开始初始化...")
-            result = await vector_store.init_knowledge_base()
-            logger.info(f"知识库初始化完成: {result}")
+        stats = await asyncio.to_thread(vector_store.get_document_stats)
+        # 检查知识库是否为空或未完全初始化（有文档但没有块）
+        if stats["document_count"] == 0 or (stats["document_count"] > 0 and stats["chunk_count"] == 0):
+            if stats["document_count"] > 0 and stats["chunk_count"] == 0:
+                logger.warning(f"检测到部分初始化的知识库: {stats['document_count']} 个文档但 0 个块，将重新初始化...")
+            else:
+                logger.info("知识库为空，开始初始化...")
+            result = await vector_store.init_knowledge_base(force_reload=(stats["chunk_count"] == 0))
+            # 检查初始化结果
+            if result.get("status") == "error":
+                logger.error(f"知识库初始化失败: {result.get('message')}")
+                logger.warning("服务将继续启动，但知识库功能可能不可用")
+            else:
+                logger.info(f"知识库初始化完成: {result.get('message')}, {result.get('document_count')} 个文档, {result.get('chunk_count')} 个块")
         else:
             logger.info(f"知识库已存在: {stats['document_count']} 个文档, {stats['chunk_count']} 个块")
     except Exception as e:
-        logger.warning(f"知识库初始化检查失败: {e}，将在首次调用时初始化")
+        logger.error(f"知识库初始化检查失败: {e}", exc_info=True)
+        logger.warning("服务将继续启动，但知识库功能可能不可用，将在首次调用时尝试初始化")
     
     logger.info("RAG MCP 服务启动完成")
     
@@ -299,8 +309,21 @@ async def handle_tools_call(params: Optional[Dict[str, Any]]) -> Dict:
     query = arguments.get("query", "")
     max_results = arguments.get("max_results", 3 if tool_name != "query_sign_language_knowledge" else 5)
     
+    # 严格校验 query 参数
+    if query is None:
+        raise ValueError("query 参数不能为 None")
+    
+    if not isinstance(query, str):
+        # 尝试转换为字符串
+        try:
+            query = str(query)
+            logger.warning(f"query 参数类型转换：{type(arguments.get('query')).__name__} -> str")
+        except Exception:
+            raise ValueError(f"query 参数必须是字符串！当前类型：{type(arguments.get('query'))}")
+    
+    query = query.strip()
     if not query:
-        raise ValueError("query 参数不能为空")
+        raise ValueError("query 参数不能为空或仅包含空白字符")
     
     # 根据工具名称确定文档类型
     if tool_name == "query_sign_language_knowledge":

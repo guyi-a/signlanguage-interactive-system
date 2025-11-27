@@ -749,9 +749,99 @@ body {
     margin-bottom: 0.5rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 1rem;
 }
 
+.option-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+    cursor: pointer;
+    user-select: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 24px;
+    border: 1.5px solid #dee2e6;
+    background: white;
+    transition: all 0.3s ease;
+    min-height: 44px;
+}
+
+.option-toggle:hover {
+    border-color: #3498db;
+    background: #f0f8ff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.option-toggle input[type="checkbox"] {
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #3498db;
+    flex-shrink: 0;
+}
+
+.option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    cursor: pointer;
+}
+
+.option-label {
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: color 0.3s ease;
+    line-height: 1.2;
+}
+
+.option-hint {
+    font-weight: 400;
+    font-size: 0.75rem;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+    max-height: 20px;
+    overflow: hidden;
+}
+
+/* 未选中状态 - 显示提示语 */
+.option-toggle:not(.active) .option-hint {
+    opacity: 0.6;
+    max-height: 20px;
+}
+
+.option-toggle:not(.active) .option-label {
+    color: #6c757d;
+}
+
+/* 选中状态 - 亮起效果，隐藏提示语 */
+.option-toggle.active,
+.option-toggle:has(input[type="checkbox"]:checked) {
+    background: #3498db;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+    color: white;
+}
+
+.option-toggle.active .option-label,
+.option-toggle:has(input[type="checkbox"]:checked) .option-label {
+    color: white;
+    font-weight: 600;
+}
+
+.option-toggle.active .option-hint,
+.option-toggle:has(input[type="checkbox"]:checked) .option-hint {
+    opacity: 0;
+    max-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* 兼容旧样式 */
 .stream-toggle {
     display: flex;
     align-items: center;
@@ -789,6 +879,15 @@ body {
     font-family: inherit;
     outline: none;
     transition: border-color 0.2s;
+    overflow-y: auto;
+    /* 隐藏滚动条但保持滚动功能 */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* 隐藏 WebKit 浏览器的滚动条 */
+.message-input::-webkit-scrollbar {
+    display: none;
 }
 
 .message-input:focus {
