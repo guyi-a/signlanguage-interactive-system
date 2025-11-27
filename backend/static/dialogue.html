@@ -18,65 +18,52 @@
     </nav>
     
     <main class="container dialogue-container">
-        <div class="dialogue-header">
-            <h2>AI对话练习</h2>
-            <div class="scene-selector">
-                <label for="sceneSelect">选择场景：</label>
-                <select id="sceneSelect">
-                    <option value="medical">就医场景</option>
-                    <option value="shopping">购物场景</option>
-                    <option value="education">教育场景</option>
-                    <option value="daily">日常问候</option>
-                </select>
-                <button id="startDialogueBtn" class="btn">开始对话</button>
+        <div class="dialogue-layout-new">
+            <!-- 左侧：对话历史列表 -->
+            <aside class="dialogue-sidebar">
+                <div class="sidebar-header">
+                    <h2>对话历史</h2>
+                    <button id="newChatBtn" class="btn btn-success">新对话</button>
             </div>
+                <div class="history-list-container">
+                    <div id="historyList" class="history-list-new">
+                        <!-- 对话历史项将在这里动态生成 -->
         </div>
-        
-        <div class="dialogue-layout">
-            <!-- 左侧：AI对话 -->
-            <div class="dialogue-section ai-section">
-                <h3>AI角色</h3>
-                <div class="ai-message-area">
-                    <canvas id="aiSignCanvas" class="ai-sign-canvas"></canvas>
-                    <div id="aiTextMessage" class="message-text">等待开始对话...</div>
                 </div>
-            </div>
+            </aside>
             
-            <!-- 右侧：用户输入 -->
-            <div class="dialogue-section user-section">
-                <h3>您的回应</h3>
-                <div class="camera-controls">
-                    <button id="startCameraBtn" class="btn btn-success">开启摄像头</button>
-                    <button id="stopCameraBtn" class="btn btn-danger" disabled>关闭摄像头</button>
+            <!-- 右侧：对话区域 -->
+            <div class="dialogue-main">
+                <div class="dialogue-messages" id="dialogueMessages">
+                    <!-- 消息将在这里动态添加 -->
+                    <div class="welcome-message">
+                        <p>开始新的对话吧！</p>
+                    </div>
                 </div>
-                <div class="camera-container">
-                    <video id="userDialogueVideo" class="user-video" autoplay playsinline></video>
-                    <canvas id="userDialogueCanvas" class="user-canvas"></canvas>
+                
+                <!-- 输入区域（固定在底部） -->
+                <div class="dialogue-input-area">
+                    <div class="input-options">
+                        <label class="stream-toggle">
+                            <input type="checkbox" id="streamMode" checked>
+                            <span>流式回复</span>
+                        </label>
+                    </div>
+                    <div class="input-container">
+                        <textarea 
+                            id="messageInput" 
+                            class="message-input" 
+                            placeholder="输入消息..."
+                            rows="1"
+                        ></textarea>
+                        <button id="sendBtn" class="btn btn-success send-btn">发送</button>
                 </div>
-                <div id="userSignResult" class="sign-result">等待识别...</div>
-                <div class="dialogue-controls">
-                    <button id="submitResponseBtn" class="btn">提交回应</button>
-                    <button id="retryBtn" class="btn">重新录制</button>
                 </div>
-            </div>
-        </div>
-        
-        <!-- 对话历史 -->
-        <div class="dialogue-history">
-            <h3>对话历史</h3>
-            <div id="dialogueHistoryList" class="history-list"></div>
-            <div class="accuracy-display">
-                <span>当前正确率：</span>
-                <span id="accuracyValue">--</span>%
             </div>
         </div>
     </main>
     
-    <script src="/static/js/camera.js"></script>
-    <script src="/static/js/mediapipe.js"></script>
-    <script src="/static/js/canvas.js"></script>
     <script src="/static/js/api_client.js"></script>
-    <script src="/static/js/feedback.js"></script>
     <script src="/static/js/main.js"></script>
 </body>
 </html>

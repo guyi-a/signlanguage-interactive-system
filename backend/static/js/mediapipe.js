@@ -49,7 +49,7 @@ class MediaPipeHands {
      */
     async init() {
         console.log('✓ 使用后端MediaPipe，无需前端初始化');
-        return;
+            return;
     }
     
     /**
@@ -93,19 +93,22 @@ class MediaPipeHands {
     
     /**
      * 检测循环（调用后端MediaPipe API）
+     * 使用固定延迟控制帧率，避免requestAnimationFrame导致的过高频率
      */
     async detect() {
         if (!this.isRunning) return;
         
         try {
             if (this.video && this.video.readyState >= this.video.HAVE_CURRENT_DATA) {
-                await this.detectWithBackend();
+                    await this.detectWithBackend();
             }
         } catch (error) {
             console.error('MediaPipe检测错误:', error);
         }
         
-        this.animationFrameId = requestAnimationFrame(() => this.detect());
+        // 使用setTimeout控制帧率（约15fps，66ms间隔），而不是requestAnimationFrame的60fps
+        // 这样可以减少不必要的循环，降低CPU占用
+        this.animationFrameId = setTimeout(() => this.detect(), 66);
     }
     
     /**
@@ -217,24 +220,66 @@ class MediaPipeHands {
             return;
         }
         
-        // 设置Canvas的实际像素尺寸与video一致
+        // 获取video的显示尺寸
+        const videoDisplayWidth = this.video.clientWidth || this.video.offsetWidth;
+        const videoDisplayHeight = this.video.clientHeight || this.video.offsetHeight;
+        
+        if (videoDisplayWidth <= 0 || videoDisplayHeight <= 0) {
+            return;
+        }
+        
+        // 计算实际显示区域（考虑object-fit: contain）
+        // video的实际宽高比
+        const videoAspectRatio = videoWidth / videoHeight;
+        // video元素的宽高比
+        const displayAspectRatio = videoDisplayWidth / videoDisplayHeight;
+        
+        let actualDisplayWidth = videoDisplayWidth;
+        let actualDisplayHeight = videoDisplayHeight;
+        let offsetX = 0;
+        let offsetY = 0;
+        
+        // 如果video使用了object-fit: contain，需要计算实际显示区域
+        if (videoAspectRatio > displayAspectRatio) {
+            // 视频更宽，上下会有黑边
+            actualDisplayHeight = videoDisplayWidth / videoAspectRatio;
+            offsetY = (videoDisplayHeight - actualDisplayHeight) / 2;
+        } else {
+            // 视频更高，左右会有黑边
+            actualDisplayWidth = videoDisplayHeight * videoAspectRatio;
+            offsetX = (videoDisplayWidth - actualDisplayWidth) / 2;
+        }
+        
+        // 关键修复：Canvas的实际像素尺寸 = video的实际分辨率
+        // MediaPipe返回的坐标是归一化的（0-1），相对于输入图像的尺寸（即video实际分辨率）
+        // 所以Canvas的实际像素尺寸必须等于video实际分辨率，坐标映射才是准确的
         if (this.canvas.width !== videoWidth || this.canvas.height !== videoHeight) {
             this.canvas.width = videoWidth;
             this.canvas.height = videoHeight;
         }
         
-        // 获取video的显示尺寸
-        const videoDisplayWidth = this.video.clientWidth || this.video.offsetWidth;
-        const videoDisplayHeight = this.video.clientHeight || this.video.offsetHeight;
+        // Canvas的CSS显示尺寸 = 实际显示区域（浏览器会自动缩放，但坐标映射准确）
+        this.canvas.style.width = actualDisplayWidth + 'px';
+        this.canvas.style.height = actualDisplayHeight + 'px';
+        this.canvas.style.position = 'absolute';
         
-        // 确保Canvas的CSS显示尺寸与video一致
-        if (videoDisplayWidth > 0 && videoDisplayHeight > 0) {
-            this.canvas.style.width = videoDisplayWidth + 'px';
-            this.canvas.style.height = videoDisplayHeight + 'px';
-            this.canvas.style.position = 'absolute';
-            this.canvas.style.top = '0';
-            this.canvas.style.left = '0';
+        // 关键修复：Canvas需要相对于video元素定位
+        // 计算video在container中的实际位置（考虑h3标题等元素）
+        const videoRect = this.video.getBoundingClientRect();
+        const containerRect = this.video.parentElement?.getBoundingClientRect();
+        if (containerRect) {
+            // video在container中的相对位置
+            const videoOffsetX = videoRect.left - containerRect.left;
+            const videoOffsetY = videoRect.top - containerRect.top;
+            // offsetX和offsetY是video内容在video元素中的偏移（object-fit: contain导致的黑边）
+            this.canvas.style.top = (videoOffsetY + offsetY) + 'px';
+            this.canvas.style.left = (videoOffsetX + offsetX) + 'px';
+        } else {
+            // 如果没有container，直接使用offset
+            this.canvas.style.top = offsetY + 'px';
+            this.canvas.style.left = offsetX + 'px';
         }
+        this.canvas.style.pointerEvents = 'none'; // 允许点击穿透到video
         
         // 清空画布
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -308,11 +353,15 @@ class MediaPipeHands {
         this.ctx.lineJoin = 'round';
         this.ctx.globalAlpha = 1.0;
         
+        // 获取Canvas的实际像素尺寸（等于video的实际分辨率）
         const canvasWidth = this.canvas.width;
         const canvasHeight = this.canvas.height;
         
         connections.forEach(([start, end]) => {
             if (landmarks[start] && landmarks[end]) {
+                // MediaPipe坐标是归一化的（0-1），相对于输入图像的尺寸（即video实际分辨率）
+                // Canvas的实际像素尺寸 = video实际分辨率，所以直接乘以Canvas尺寸即可
+                // 浏览器会自动将Canvas缩放到CSS显示尺寸，但坐标映射是准确的
                 const startX = landmarks[start].x * canvasWidth;
                 const startY = landmarks[start].y * canvasHeight;
                 const endX = landmarks[end].x * canvasWidth;
@@ -330,6 +379,8 @@ class MediaPipeHands {
         this.ctx.fillStyle = color.point;
         
         landmarks.forEach((point) => {
+            // MediaPipe坐标是归一化的（0-1），相对于输入图像的尺寸（即video实际分辨率）
+            // Canvas的实际像素尺寸 = video实际分辨率，所以直接乘以Canvas尺寸即可
             const x = point.x * canvasWidth;
             const y = point.y * canvasHeight;
             
@@ -340,23 +391,37 @@ class MediaPipeHands {
     }
     
     /**
-     * 提取关键点向量（63维：21个点 × 3坐标）
+     * 提取关键点向量（42维：21个点 × 2坐标，兼容ASL预训练模型格式）
+     * 注意：参考项目使用相对坐标（x - min(x_), y - min(y_)），需要保持一致
      * @param {Array} landmarks 21个关键点
-     * @returns {Array} 63维向量
+     * @returns {Array} 42维向量 [x0-min_x, y0-min_y, x1-min_x, y1-min_y, ..., x20-min_x, y20-min_y]
      */
     extractVector(landmarks) {
         if (!landmarks || landmarks.length !== 21) {
             return null;
         }
         
-        const vector = [];
+        // 先收集所有x和y坐标
+        const x_coords = [];
+        const y_coords = [];
         landmarks.forEach(point => {
-            vector.push(point.x);
-            vector.push(point.y);
-            vector.push(point.z);
+            x_coords.push(point.x);
+            y_coords.push(point.y);
         });
         
-        return vector;  // 63维向量
+        // 计算最小x和最小y（用于相对坐标转换）
+        const min_x = Math.min(...x_coords);
+        const min_y = Math.min(...y_coords);
+        
+        // 提取相对坐标向量（与参考项目保持一致）
+        const vector = [];
+        landmarks.forEach(point => {
+            vector.push(point.x - min_x);  // 相对于最小x的偏移
+            vector.push(point.y - min_y);  // 相对于最小y的偏移
+            // 不包含z坐标，与ASL预训练模型保持一致（42维）
+        });
+        
+        return vector;  // 42维向量
     }
     
     /**
@@ -385,7 +450,7 @@ class MediaPipeHands {
         this.isRunning = false;
         
         if (this.animationFrameId !== null) {
-            cancelAnimationFrame(this.animationFrameId);
+            clearTimeout(this.animationFrameId);  // 使用clearTimeout而不是cancelAnimationFrame（因为现在用setTimeout）
             this.animationFrameId = null;
         }
         

@@ -1,0 +1,277 @@
+{
+  "gestures": [
+    {
+      "id": 0,
+      "name": "A",
+      "category": "字母",
+      "description": "字母A的手语手势",
+      "recognized_text": "A"
+    },
+    {
+      "id": 1,
+      "name": "B",
+      "category": "字母",
+      "description": "字母B的手语手势",
+      "recognized_text": "B"
+    },
+    {
+      "id": 2,
+      "name": "C",
+      "category": "字母",
+      "description": "字母C的手语手势",
+      "recognized_text": "C"
+    },
+    {
+      "id": 3,
+      "name": "D",
+      "category": "字母",
+      "description": "字母D的手语手势",
+      "recognized_text": "D"
+    },
+    {
+      "id": 4,
+      "name": "E",
+      "category": "字母",
+      "description": "字母E的手语手势",
+      "recognized_text": "E"
+    },
+    {
+      "id": 5,
+      "name": "F",
+      "category": "字母",
+      "description": "字母F的手语手势",
+      "recognized_text": "F"
+    },
+    {
+      "id": 6,
+      "name": "G",
+      "category": "字母",
+      "description": "字母G的手语手势",
+      "recognized_text": "G"
+    },
+    {
+      "id": 7,
+      "name": "H",
+      "category": "字母",
+      "description": "字母H的手语手势",
+      "recognized_text": "H"
+    },
+    {
+      "id": 8,
+      "name": "I",
+      "category": "字母",
+      "description": "字母I的手语手势",
+      "recognized_text": "I"
+    },
+    {
+      "id": 9,
+      "name": "J",
+      "category": "字母",
+      "description": "字母J的手语手势",
+      "recognized_text": "J"
+    },
+    {
+      "id": 10,
+      "name": "K",
+      "category": "字母",
+      "description": "字母K的手语手势",
+      "recognized_text": "K"
+    },
+    {
+      "id": 11,
+      "name": "L",
+      "category": "字母",
+      "description": "字母L的手语手势",
+      "recognized_text": "L"
+    },
+    {
+      "id": 12,
+      "name": "M",
+      "category": "字母",
+      "description": "字母M的手语手势",
+      "recognized_text": "M"
+    },
+    {
+      "id": 13,
+      "name": "N",
+      "category": "字母",
+      "description": "字母N的手语手势",
+      "recognized_text": "N"
+    },
+    {
+      "id": 14,
+      "name": "O",
+      "category": "字母",
+      "description": "字母O的手语手势",
+      "recognized_text": "O"
+    },
+    {
+      "id": 15,
+      "name": "P",
+      "category": "字母",
+      "description": "字母P的手语手势",
+      "recognized_text": "P"
+    },
+    {
+      "id": 16,
+      "name": "Q",
+      "category": "字母",
+      "description": "字母Q的手语手势",
+      "recognized_text": "Q"
+    },
+    {
+      "id": 17,
+      "name": "R",
+      "category": "字母",
+      "description": "字母R的手语手势",
+      "recognized_text": "R"
+    },
+    {
+      "id": 18,
+      "name": "S",
+      "category": "字母",
+      "description": "字母S的手语手势",
+      "recognized_text": "S"
+    },
+    {
+      "id": 19,
+      "name": "T",
+      "category": "字母",
+      "description": "字母T的手语手势",
+      "recognized_text": "T"
+    },
+    {
+      "id": 20,
+      "name": "U",
+      "category": "字母",
+      "description": "字母U的手语手势",
+      "recognized_text": "U"
+    },
+    {
+      "id": 21,
+      "name": "V",
+      "category": "字母",
+      "description": "字母V的手语手势",
+      "recognized_text": "V"
+    },
+    {
+      "id": 22,
+      "name": "W",
+      "category": "字母",
+      "description": "字母W的手语手势",
+      "recognized_text": "W"
+    },
+    {
+      "id": 23,
+      "name": "X",
+      "category": "字母",
+      "description": "字母X的手语手势",
+      "recognized_text": "X"
+    },
+    {
+      "id": 24,
+      "name": "Y",
+      "category": "字母",
+      "description": "字母Y的手语手势",
+      "recognized_text": "Y"
+    },
+    {
+      "id": 25,
+      "name": "Z",
+      "category": "字母",
+      "description": "字母Z的手语手势",
+      "recognized_text": "Z"
+    },
+    {
+      "id": 26,
+      "name": "0",
+      "category": "数字",
+      "description": "数字0的手语手势",
+      "recognized_text": "0"
+    },
+    {
+      "id": 27,
+      "name": "1",
+      "category": "数字",
+      "description": "数字1的手语手势",
+      "recognized_text": "1"
+    },
+    {
+      "id": 28,
+      "name": "2",
+      "category": "数字",
+      "description": "数字2的手语手势",
+      "recognized_text": "2"
+    },
+    {
+      "id": 29,
+      "name": "3",
+      "category": "数字",
+      "description": "数字3的手语手势",
+      "recognized_text": "3"
+    },
+    {
+      "id": 30,
+      "name": "4",
+      "category": "数字",
+      "description": "数字4的手语手势",
+      "recognized_text": "4"
+    },
+    {
+      "id": 31,
+      "name": "5",
+      "category": "数字",
+      "description": "数字5的手语手势",
+      "recognized_text": "5"
+    },
+    {
+      "id": 32,
+      "name": "6",
+      "category": "数字",
+      "description": "数字6的手语手势",
+      "recognized_text": "6"
+    },
+    {
+      "id": 33,
+      "name": "7",
+      "category": "数字",
+      "description": "数字7的手语手势",
+      "recognized_text": "7"
+    },
+    {
+      "id": 34,
+      "name": "8",
+      "category": "数字",
+      "description": "数字8的手语手势",
+      "recognized_text": "8"
+    },
+    {
+      "id": 35,
+      "name": "9",
+      "category": "数字",
+      "description": "数字9的手语手势",
+      "recognized_text": "9"
+    },
+    {
+      "id": 36,
+      "name": "SPACE",
+      "category": "特殊",
+      "description": "空格",
+      "recognized_text": " "
+    },
+    {
+      "id": 37,
+      "name": "PERIOD",
+      "category": "特殊",
+      "description": "句号",
+      "recognized_text": "."
+    }
+  ],
+  "total": 38,
+  "categories": {
+    "字母": 26,
+    "数字": 10,
+    "特殊": 2
+  }
+}
+

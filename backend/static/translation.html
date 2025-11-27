@@ -19,8 +19,8 @@
     
     <main class="container translation-container">
         <div class="translation-layout">
-            <!-- 手语输入区 -->
-            <div class="translation-section">
+            <!-- 左侧：摄像头 -->
+            <div class="translation-section camera-section">
                 <h2>手语输入</h2>
                 <div class="camera-controls">
                     <button id="startCameraBtn" class="btn btn-success">开启摄像头</button>
@@ -30,25 +30,25 @@
                     <video id="signInputVideo" class="sign-video" autoplay playsinline></video>
                     <canvas id="signInputCanvas" class="sign-canvas"></canvas>
                 </div>
-                <div class="translation-result">
-                    <h3>识别结果</h3>
-                    <div id="signToTextResult" class="result-box">等待识别...</div>
-                </div>
             </div>
             
-            <!-- 文字输入区 -->
-            <div class="translation-section">
-                <h2>文字输入</h2>
-                <div class="text-input-area">
-                    <textarea id="textInput" placeholder="请输入要转换的文字..."></textarea>
-                    <button id="translateToSignBtn" class="btn">转换为手语</button>
-                </div>
-                <div class="sign-animation-area">
-                    <h3>手语动画</h3>
-                    <canvas id="signAnimationCanvas" class="animation-canvas"></canvas>
-                    <div class="animation-controls">
-                        <button id="playAnimationBtn" class="btn">播放</button>
-                        <button id="pauseAnimationBtn" class="btn">暂停</button>
+            <!-- 右侧：识别结果 -->
+            <div class="translation-section result-section">
+                <h2>识别结果</h2>
+                <div class="translation-result">
+                    <div class="result-item">
+                        <h3>当前字母</h3>
+                        <div id="currentAlphabet" class="result-box alphabet-box">---</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <h3>当前句子</h3>
+                        <div id="currentSentence" class="result-box sentence-box"></div>
+                    </div>
+                    
+                    <div class="translation-controls">
+                        <button id="resetSentenceBtn" class="btn btn-danger">重置句子</button>
+                        <button id="speakSentenceBtn" class="btn btn-success">语音播报</button>
                     </div>
                 </div>
             </div>

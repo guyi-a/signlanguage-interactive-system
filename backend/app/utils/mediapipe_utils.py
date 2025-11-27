@@ -77,12 +77,13 @@ def detect_hands_from_image(image: np.ndarray) -> Dict[str, Any]:
     if results.multi_hand_landmarks:
         for hand_landmarks in results.multi_hand_landmarks:
             # 转换为列表格式（21个关键点，每个包含x, y, z）
+            # 注意：这里保留完整的x, y, z坐标，后续extract_landmarks_vector会提取42维向量（只取x, y）
             landmarks = []
             for landmark in hand_landmarks.landmark:
                 landmarks.append({
                     "x": landmark.x,
                     "y": landmark.y,
-                    "z": landmark.z
+                    "z": landmark.z  # 保留z坐标，虽然ASL模型不使用，但保留完整数据供其他用途
                 })
             response_data["multiHandLandmarks"].append(landmarks)
     
@@ -98,38 +99,48 @@ def detect_hands_from_image(image: np.ndarray) -> Dict[str, Any]:
 
 def extract_landmarks_vector(landmarks: List[Dict[str, float]]) -> Optional[List[float]]:
     """
-    从关键点列表提取63维向量
+    从关键点列表提取42维向量（兼容ASL预训练模型格式）
+    注意：参考项目使用相对坐标（x - min(x_), y - min(y_)），需要保持一致
     :param landmarks: 21个关键点列表，每个点包含 x, y, z
-    :return: 63维向量 [x0, y0, z0, x1, y1, z1, ..., x20, y20, z20]
+    :return: 42维向量 [x0-min_x, y0-min_y, x1-min_x, y1-min_y, ..., x20-min_x, y20-min_y]（相对坐标）
     """
     if not landmarks or len(landmarks) != 21:
         return None
     
+    # 先收集所有x和y坐标
+    x_coords = [point["x"] for point in landmarks]
+    y_coords = [point["y"] for point in landmarks]
+    
+    # 计算最小x和最小y（用于相对坐标转换）
+    min_x = min(x_coords)
+    min_y = min(y_coords)
+    
+    # 提取相对坐标向量（与参考项目保持一致）
     vector = []
     for point in landmarks:
-        vector.append(point["x"])
-        vector.append(point["y"])
-        vector.append(point["z"])
+        vector.append(point["x"] - min_x)  # 相对于最小x的偏移
+        vector.append(point["y"] - min_y)  # 相对于最小y的偏移
+        # 不包含z坐标，与ASL预训练模型保持一致（42维）
     
     return vector
 
 
 def vector_to_landmarks(vector: List[float]) -> Optional[List[Dict[str, float]]]:
     """
-    将63维向量转换回关键点列表格式（用于绘制）
-    :param vector: 63维向量 [x0, y0, z0, x1, y1, z1, ..., x20, y20, z20]
-    :return: 21个关键点列表，每个点包含 x, y, z
+    将42维向量转换回关键点列表格式（用于绘制）
+    :param vector: 42维向量 [x0, y0, x1, y1, ..., x20, y20]
+    :return: 21个关键点列表，每个点包含 x, y, z（z坐标设为0）
     """
-    if not vector or len(vector) != 63:
+    if not vector or len(vector) != 42:
         return None
     
     landmarks = []
     for i in range(21):
-        idx = i * 3
+        idx = i * 2
         landmarks.append({
             "x": vector[idx],
             "y": vector[idx + 1],
-            "z": vector[idx + 2]
+            "z": 0.0  # z坐标设为0（2D绘制不需要深度信息）
         })
     
     return landmarks
@@ -137,9 +148,9 @@ def vector_to_landmarks(vector: List[float]) -> Optional[List[Dict[str, float]]]
 
 def detect_and_extract_vector(image_data: str) -> Optional[List[float]]:
     """
-    从base64图像中检测手部并提取63维向量
+    从base64图像中检测手部并提取42维向量
     :param image_data: base64编码的图像数据（不含前缀）
-    :return: 63维向量，如果未检测到手部则返回None
+    :return: 42维向量，如果未检测到手部则返回None
     """
     try:
         image = decode_image_from_base64(image_data)
