@@ -11,8 +11,7 @@ langchain-openai>=0.1.0
 
 # 数据库
 sqlalchemy==2.0.23
-pymysql==1.1.0
-aiomysql==0.2.0
+# MySQL 相关依赖已移除（项目未使用 MySQL，改用 Redis 和 PostgreSQL）
 
 # Redis
 redis==5.0.1
