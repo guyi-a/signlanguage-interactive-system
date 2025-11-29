@@ -17,8 +17,8 @@ WORKDIR /app
 # 复制依赖文件
 COPY requirements.txt ./
 
-# 安装Python依赖
-RUN pip install --no-cache-dir -r requirements.txt
+# 安装Python依赖（使用清华镜像源以提高国内下载速度）
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
 
 # 复制应用代码
 COPY backend/ ./backend/
@@ -26,7 +26,7 @@ COPY backend/ ./backend/
 # 暴露端口
 EXPOSE 8000
 
-# 启动命令
+# 启动命令（开发环境启用热重载）
 WORKDIR /app/backend
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 

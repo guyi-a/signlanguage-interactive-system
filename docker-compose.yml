@@ -31,16 +31,22 @@ services:
     environment:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      # MCP 服务 URL - 使用容器名，需要连接到 MCP 服务的网络
+      - MCP_BASE_URL=http://signlanguage-rag-mcp:8001
     depends_on:
       redis:
         condition: service_healthy
     restart: unless-stopped
     networks:
       - signlanguage-network
+      - rag-network  # 连接到 MCP 服务的网络
 
 networks:
   signlanguage-network:
     driver: bridge
+  rag-network:
+    external: true
+    name: rag_mcp_rag-network  # 使用已存在的 MCP 服务网络
 
 volumes:
   redis-data:

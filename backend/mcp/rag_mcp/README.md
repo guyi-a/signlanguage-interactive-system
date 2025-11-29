@@ -39,8 +39,15 @@
 ## 启动服务
 
 使用 Docker Compose 启动：
-
 ```bash
+cd backend/mcp/rag_mcp
+```
+```bash
+启动所有服务（后台运行）
+docker-compose up -d --build
+```
+```bash
+只启动特定服务
 docker-compose up -d rag-mcp
 ```
 

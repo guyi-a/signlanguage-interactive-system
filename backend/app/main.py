@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
-from app.api import system, detection, translation, dialogue
+from app.api import system, detection, translation, dialogue, agent, session
 
 # 创建FastAPI应用实例
 app = FastAPI(
@@ -35,5 +35,7 @@ app.include_router(system.router)
 # 业务路由
 app.include_router(detection.router)
 app.include_router(translation.router)
+app.include_router(session.router)
 app.include_router(dialogue.router)
+app.include_router(agent.router)
 

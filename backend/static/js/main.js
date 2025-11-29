@@ -596,8 +596,9 @@ function initDialoguePage() {
         // 禁用发送按钮
         sendBtn.disabled = true;
         
-        // 检查是否使用流式模式
+        // 检查是否使用流式模式和Agent模式
         const streamMode = document.getElementById('streamMode')?.checked ?? true;
+        const agentMode = document.getElementById('agentMode')?.checked ?? false;
         
         try {
             if (streamMode) {
@@ -605,7 +606,12 @@ function initDialoguePage() {
                 const aiMessageId = addMessage('ai', '', true); // 创建空的AI消息
                 let fullReply = '';
                 
-                await apiClient.streamChatWithText(
+                // 根据agentMode选择不同的API
+                const streamFunction = agentMode 
+                    ? apiClient.streamChatWithTextAgent.bind(apiClient)
+                    : apiClient.streamChatWithText.bind(apiClient);
+                
+                await streamFunction(
                     message,
                     currentChatId,
                     // onChunk: 每次收到数据块时更新消息
@@ -635,7 +641,10 @@ function initDialoguePage() {
                 // 非流式模式
                 const thinkingId = addMessage('ai', '思考中...', true);
                 
-                const result = await apiClient.chatWithText(message, currentChatId);
+                // 根据agentMode选择不同的API
+                const result = agentMode
+                    ? await apiClient.chatWithTextAgent(message, currentChatId)
+                    : await apiClient.chatWithText(message, currentChatId);
                 
                 // 移除"思考中"消息
                 removeMessage(thinkingId);

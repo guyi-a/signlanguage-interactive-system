@@ -1,0 +1,45 @@
+# Git 文件
+.git
+.gitignore
+
+# 文档文件（不需要打包到镜像）
+docs/
+*.md
+!README.md
+
+# Python 缓存文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.log
+*.tmp
+.DS_Store
+
+# Docker 相关（避免递归复制）
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 环境变量文件（应该通过 env_file 传递）
+.env*
+!.env.example
+
+# 数据库初始化文件（通过 volume 挂载）
+init.sql
+
